@@ -1,12 +1,15 @@
-# v2
+# v3
 
-Rebuilt after reading what other competitors tested. This version was never submitted. v3 replaced it before upload.
+Kaggle submission #1 (17 Nov 2026). It builds on v2 with fixes found in public notebooks, GitHub repos, and the rank-13 team's write-up.
 
 ## What changed
 
-- **Temperature 0.2 → 1.0.** Another competitor tested this on all 129 practice bugs. 1.0 solved 51, while 0.2 solved 48.
-- **5 minutes and 50 tool calls per bug.** Cutting tool calls from 50 to 25 cost 14 solved bugs in the same tests. Someone's 5.5 minute run finished inside the 12 hour limit.
-- **Removed the code-graph tools and the helper agent.** Tests showed no gain from either, and both made runs slower. The graph search often returned nothing.
-- **New instructions with a clear workflow:** find the code, read it, fix it, check the syntax, run one related test, clean up, submit. This follows open-source coding agents like SWE-agent and Agentless.
-- **A clean-up step before submitting.** The agent must undo any change to test files. Edited test files clash with the hidden tests and make a correct fix fail.
-- **Avoid a known edit bug.** Edits that include `"""` docstrings get garbled, and the agent retries them endlessly. The instructions say not to include them.
+- **Max output per reply 16,384 → 8,192 tokens.** At 16,384 the agent ran out of memory (context) in 26 of 120 runs in one team's tests. Every top public setup uses 8,192.
+- **Added top_k 64.** This is Google's recommended setting for Gemma 4. One team found it cut broken edit retries from 74 to 14.
+- **Thinking budget 4,096 → 2,048.** Tests showed the same number of solved bugs, but 4,096 made many more bugs run out of time.
+- **5 minutes and 40 tool calls.** On Kaggle's machines one model call takes about 9 seconds, so the clock usually stops the agent before the call limit. The worst case for the whole run is about 11 hours, under the 12 hour limit.
+- **Shorter instructions with a pace.** Edit code by call 15, stop exploring after call 28, submit by call 35. In others' tests, about half of all failures were runs that never edited any code. Shorter instructions also run faster, because the model re-reads them every turn.
+
+## What I expect
+
+Scores move a lot by luck. The same setup can score 2 to 3 bugs higher or lower on a rerun. A realistic score for this setup is 0.15 to 0.22.
