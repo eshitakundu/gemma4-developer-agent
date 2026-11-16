@@ -1,13 +1,12 @@
-# v1
+# v2
 
-Kaggle's sample agent with a few fixes. This version was never submitted. v2 replaced it before upload.
+Rebuilt after reading what other competitors tested. This version was never submitted. v3 replaced it before upload.
 
 ## What changed
 
-- **More time per bug.** The sample gave the agent 1 minute and 10 tool calls per bug. That is far too little to read code and make a fix. I raised it to 4 minutes and 40 tool calls.
-- **Removed the adapters.** The sample came with two tiny adapter files (218 KB). They were empty placeholders, not real fine-tuning, so they did nothing useful.
-- **Instructions match the new budget.** The sample told the agent to finish in under 8 to 10 turns. I changed that to "use your budget". I also added two rules from the official docs: put scratch files in /tmp, and never touch pytest.ini or conftest.py.
-
-## Why
-
-The whole run has 12 hours for about 120 bugs. That is about 6 minutes per bug, including setup. 4 minutes leaves room to spare.
+- **Temperature 0.2 → 1.0.** Another competitor tested this on all 129 practice bugs. 1.0 solved 51, while 0.2 solved 48.
+- **5 minutes and 50 tool calls per bug.** Cutting tool calls from 50 to 25 cost 14 solved bugs in the same tests. Someone's 5.5 minute run finished inside the 12 hour limit.
+- **Removed the code-graph tools and the helper agent.** Tests showed no gain from either, and both made runs slower. The graph search often returned nothing.
+- **New instructions with a clear workflow:** find the code, read it, fix it, check the syntax, run one related test, clean up, submit. This follows open-source coding agents like SWE-agent and Agentless.
+- **A clean-up step before submitting.** The agent must undo any change to test files. Edited test files clash with the hidden tests and make a correct fix fail.
+- **Avoid a known edit bug.** Edits that include `"""` docstrings get garbled, and the agent retries them endlessly. The instructions say not to include them.
