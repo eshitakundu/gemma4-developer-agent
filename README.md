@@ -1,33 +1,13 @@
-# Gemma 4 Developer Agent
+# v1
 
-My entry for the Gemma 4 Developer Agent competition on Kaggle (Google DeepMind).
+Kaggle's sample agent with a few fixes. This version was never submitted. v2 replaced it before upload.
 
-The goal is a coding agent that fixes real bugs in Python projects. It runs offline on Gemma 4 31B. The agent is just a few config and text files: which model to use, how long it can work, and how to approach a bug.
+## What changed
 
-## This branch: Kaggle's starting sample
+- **More time per bug.** The sample gave the agent 1 minute and 10 tool calls per bug. That is far too little to read code and make a fix. I raised it to 4 minutes and 40 tool calls.
+- **Removed the adapters.** The sample came with two tiny adapter files (218 KB). They were empty placeholders, not real fine-tuning, so they did nothing useful.
+- **Instructions match the new budget.** The sample told the agent to finish in under 8 to 10 turns. I changed that to "use your budget". I also added two rules from the official docs: put scratch files in /tmp, and never touch pytest.ini or conftest.py.
 
-`main` holds the sample submission Kaggle gives every team (the `sample_submission/` folder on the competition's Data tab). Every version builds on it, so each branch's diff shows exactly what I changed.
+## Why
 
-The sample also ships two adapter folders (`adapters/main_lora` and `adapters/tool_lora`, about 218 KB each). They are empty placeholders, not real fine-tuning, so they are left out here. `agent.yaml` still names them, like the original.
-
-The sample is set very low on purpose: 1 minute and 10 tool calls per bug.
-
-## Versions
-
-Each version is a branch with a short README on what changed and why.
-
-| Branch | Built on | Kaggle submission | Public score |
-|---|---|---|---|
-| `v1` | `main` | not submitted (draft) | - |
-| `v2` | `v1` | not submitted (draft) | - |
-| `v3` | `v2` | #1, 17 Nov 2026 | running |
-
-## Files
-
-- `agent.yaml`: the agent. Which model, which tools.
-- `prompts/system.md`: the instructions the agent follows.
-- `configs/sampling.yaml`: how the model writes (temperature, thinking length).
-- `eval_config.yaml`: how much time and how many tool calls it gets per bug.
-- `sub_agents/`: optional helper agents.
-
-To submit a version, zip that branch's files (not the README) into `submission.zip`, with `agent.yaml` at the top level, and upload it on Kaggle.
+The whole run has 12 hours for about 120 bugs. That is about 6 minutes per bug, including setup. 4 minutes leaves room to spare.
