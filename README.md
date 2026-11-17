@@ -1,15 +1,21 @@
-# v3
+# v4
 
-Kaggle submission #1 (17 Nov 2026). It builds on v2 with fixes found in public notebooks, GitHub repos, and the rank-13 team's write-up.
+Tested locally only. Not submitted.
 
 ## What changed
 
-- **Max output per reply 16,384 → 8,192 tokens.** At 16,384 the agent ran out of memory (context) in 26 of 120 runs in one team's tests. Every top public setup uses 8,192.
-- **Added top_k 64.** This is Google's recommended setting for Gemma 4. One team found it cut broken edit retries from 74 to 14.
-- **Thinking budget 4,096 → 2,048.** Tests showed the same number of solved bugs, but 4,096 made many more bugs run out of time.
-- **5 minutes and 40 tool calls.** On Kaggle's machines one model call takes about 9 seconds, so the clock usually stops the agent before the call limit. The worst case for the whole run is about 11 hours, under the 12 hour limit.
-- **Shorter instructions with a pace.** Edit code by call 15, stop exploring after call 28, submit by call 35. In others' tests, about half of all failures were runs that never edited any code. Shorter instructions also run faster, because the model re-reads them every turn.
+- **6 minutes per bug instead of 5.** Nothing else. The instructions now say "about 6 minutes".
 
-## What I expect
+## Why
 
-Scores move a lot by luck. The same setup can score 2 to 3 bugs higher or lower on a rerun. A realistic score for this setup is 0.15 to 0.22.
+The rank-13 team found that more time per bug helped a lot (13 bugs won, 1 lost). Our research also flagged the 5-minute cap as v3's weakest point.
+
+## What happened
+
+I ran v3 and v4 on the same 15 practice bugs in a Kaggle notebook, one after the other for each bug.
+
+- Both solved 6 of 15, and they were the exact same 6 bugs.
+- The extra minute did not fix a single new bug.
+- v4 took longer on average (4.8 vs 4.4 minutes per bug), which pushes the full run closer to the 12-hour limit.
+
+So more time is not what's holding the agent back. The failed bugs mostly end with a wrong fix or no fix, not with running out of time.

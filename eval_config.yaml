@@ -1,7 +1,7 @@
-# Call limit usually binds first (~8.7 s per model call on Kaggle 4xL4).
-# Worst case 120 tasks x (5 min + ~0.5 min setup) = 11 h < 12 h limit.
+# v4: 6 min per task (v3 had 5). Only submit if local tests show the
+# average task time x 120 stays under ~10.5 h (12 h limit).
 evaluation:
   timeout_seconds: 150
   max_tool_calls: 40
-  max_time_minutes: 5
+  max_time_minutes: 6
   max_turns: 80
