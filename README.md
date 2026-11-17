@@ -20,7 +20,8 @@ Each version is a branch with a short README on what changed and why.
 |---|---|---|---|
 | `v1` | `main` | not submitted (draft) | - |
 | `v2` | `v1` | not submitted (draft) | - |
-| `v3` | `v2` | #1, 17 Nov 2026 | running |
+| `v3` | `v2` | #1, 17 Nov 2026 | **0.15** |
+| `v4` | `v3` | not submitted (local test: no gain over v3) | - |
 
 ## Files
 
