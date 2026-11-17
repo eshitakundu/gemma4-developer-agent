@@ -1,20 +1,21 @@
-# v6
+# v7
 
-Submission #2 on Kaggle (18 Nov). Score pending.
+Being tested locally against v6.
 
 ## What changed
 
-The agent is now two steps in a row:
+Three changes to the fixer's instructions, plus one setting:
 
-1. **Locator.** Runs one keyword search (BM25) over every function and class in the repo and passes on the ranked list. Thinking is off here, so it's quick.
-2. **Fixer.** The v5 agent, but it starts from that list instead of searching from scratch.
-
-The search script is `localize.py` from bsw0610's gemma4-swe-harness-audit (Apache 2.0). Its folder is shipped twice (`skills/` and `sub_agents/skills/`) because the docs don't say which path is used.
+- **A code-only view.** A one-line `awk` command that hides the long `"""` doc blocks but keeps the real line numbers.
+- **Bigger reads.** 120 to 150 lines at a time, not 40-line pages.
+- **`timeout 30` on test scripts,** so a script that loops forever can't burn half the time.
+- **50 tool calls per bug instead of 40.** The 5-minute limit still caps every bug, so the full run can't go over 12 hours.
 
 ## Why
 
-In bsw0610's audit, this search put the right code in the top 10 for 51 of 115 bugs. The built-in code-graph tools managed 2 to 42. Finding the right spot early leaves more of the 5 minutes for the fix.
+fastapi was the weakest repo: v5 and v6 both missed 7 of its 11 practice bugs. Reading those runs showed:
 
-## What happened
-
-On the same 20 practice bugs, v6 solved 10 (v5 solved 9). It solved 3 that v5 missed and missed 2 that v5 solved, so the difference is small. The gains were on the `rich` repo. About 8.7 hours for the full run.
+- In 3 to 4 of the misses, the agent never edited anything. It ran out of calls while still reading.
+- fastapi files are mostly documentation. In one function the agent read, 31 of 42 lines were docs.
+- The agent read in 40-line pages: the median across 207 reads, though 150 are allowed.
+- One test script looped forever and used 155 of the 300 seconds.

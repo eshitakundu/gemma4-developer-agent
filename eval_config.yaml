@@ -1,7 +1,7 @@
-# Call limit usually binds first (~8.7 s per model call on Kaggle 4xL4).
+# The 5 min limit bounds every task, so more calls cannot push the run past 12 h.
 # Worst case 120 tasks x (5 min + ~0.5 min setup) = 11 h < 12 h limit.
 evaluation:
   timeout_seconds: 150
-  max_tool_calls: 40
+  max_tool_calls: 50
   max_time_minutes: 5
   max_turns: 80
