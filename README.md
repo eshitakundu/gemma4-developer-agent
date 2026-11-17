@@ -1,20 +1,20 @@
-# v5
+# v6
 
-Tested locally. Not submitted.
+Submission #2 on Kaggle (18 Nov). Score pending.
 
 ## What changed
 
-Same settings as v3. Only the instructions changed, with four fixes:
+The agent is now two steps in a row:
 
-- **Scratch scripts through run_command.** v3 told the agent to save test scripts in /tmp with write_file, but write_file can't write there. That failed 9 times.
-- **Run code instead of reasoning it through.** Some turns spent over a minute thinking about what code does. Now it runs a one-liner to check.
-- **A stop rule.** After 8 reads or searches with no edit, make the best edit now.
-- **Safer edits.** No quote or backtick at the start or end of an edit, and keep each edit short. This avoids a known bug in how tool calls get read.
+1. **Locator.** Runs one keyword search (BM25) over every function and class in the repo and passes on the ranked list. Thinking is off here, so it's quick.
+2. **Fixer.** The v5 agent, but it starts from that list instead of searching from scratch.
+
+The search script is `localize.py` from bsw0610's gemma4-swe-harness-audit (Apache 2.0). Its folder is shipped twice (`skills/` and `sub_agents/skills/`) because the docs don't say which path is used.
 
 ## Why
 
-I read through every step of v3's practice runs and counted where the time and calls went. These four were the biggest avoidable losses.
+In bsw0610's audit, this search put the right code in the top 10 for 51 of 115 bugs. The built-in code-graph tools managed 2 to 42. Finding the right spot early leaves more of the 5 minutes for the fix.
 
 ## What happened
 
-On 20 practice bugs (a setup where correct fixes pass, like on Kaggle), v5 solved 9. Each bug took about 4.2 minutes, about 8 hours for the full run.
+On the same 20 practice bugs, v6 solved 10 (v5 solved 9). It solved 3 that v5 missed and missed 2 that v5 solved, so the difference is small. The gains were on the `rich` repo. About 8.7 hours for the full run.

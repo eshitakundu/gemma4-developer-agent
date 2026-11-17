@@ -1,0 +1,9 @@
+name: locator
+description: Ranks the repository's functions and classes against the issue with a keyword search script and reports the top candidates. Read-only.
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include ../prompts/locator.md
+tools: []
+skills:
+  - skills/localize-code
+output_key: localization
+generate_content_config: !include ../configs/sampling_locator.yaml
