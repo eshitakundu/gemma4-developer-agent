@@ -22,6 +22,9 @@ Each version is a branch with a short README on what changed and why.
 | `v2` | `v1` | not submitted (draft) | - |
 | `v3` | `v2` | #1, 17 Nov 2026 | **0.15** |
 | `v4` | `v3` | not submitted (local test: no gain over v3) | - |
+| `v5` | `v4` | not submitted (local: 9 of 20 practice bugs) | - |
+| `v6` | `v5` | #2, 18 Nov 2026 (local: 10 of 20) | pending |
+| `v7` | `v6` | testing locally | - |
 
 ## Files
 
