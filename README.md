@@ -1,40 +1,19 @@
-# Gemma 4 Developer Agent
+# budgetfit
 
-My entry for the Gemma 4 Developer Agent competition on Kaggle (Google DeepMind).
+Kaggle submission #3 (19 Nov). Score pending.
 
-The goal is a coding agent that fixes real bugs in Python projects. It runs offline on Gemma 4 31B. The agent is just a few config and text files: which model to use, how long it can work, and how to approach a bug.
+This is the public "Budget-Fit" config by verracodeguacas (Kaggle notebook "Gemma 4 Agent: Budget-Fit Single Agent", Apache 2.0), unchanged. The files were taken byte-for-byte from bundle A in Zbigniew Kirchner's notebook "Gemma 4 Agent: Run Your Agent Locally".
 
-## This branch: Kaggle's starting sample
+## Why go back to it
 
-`main` holds the sample submission Kaggle gives every team (the `sample_submission/` folder on the competition's Data tab). Every version builds on it, so each branch's diff shows exactly what I changed.
+- v6 (two stages with a search skill) scored 0.08, half of v3's 0.15.
+- Every public notebook at 0.20 or above is a variant of Budget-Fit. Over 10 identical submissions it averaged 0.166 (0.13 to 0.18).
+- v3 to v6 had moved away from it: 5 minutes instead of 8, thinking 2048 instead of 4096, a 150 s command timeout instead of 240 s, and a rewritten prompt. In the v6 traces, 12 of 20 tasks ran into the 5 minute limit.
 
-The sample also ships two adapter folders (`adapters/main_lora` and `adapters/tool_lora`, about 218 KB each). They are empty placeholders, not real fine-tuning, so they are left out here. `agent.yaml` still names them, like the original.
+## Settings
 
-The sample is set very low on purpose: 1 minute and 10 tool calls per bug.
+- One agent, Gemma 4 31B, temperature 0.2, top_p 0.95, thinking 4096, output 8192.
+- 8 minutes, 28 tool calls, 80 turns, 240 s per command.
+- Prompt: Kaggle's sample prompt plus a budget section (edit a source file by call 12, no new exploration after call 20).
 
-## Versions
-
-Each version is a branch with a short README on what changed and why.
-
-| Branch | Built on | Kaggle submission | Public score |
-|---|---|---|---|
-| `v1` | `main` | not submitted (draft) | - |
-| `v2` | `v1` | not submitted (draft) | - |
-| `v3` | `v2` | #1, 17 Nov 2026 | **0.15** |
-| `v4` | `v3` | not submitted (local test: no gain over v3) | - |
-| `v5` | `v4` | not submitted (local: 9 of 20 practice bugs) | - |
-| `v6` | `v5` | #2, 18 Nov 2026 (local: 10 of 20) | **0.08** |
-| `v7` | `v6` | not submitted (local: 8 of 20, no gain over v6) | - |
-| `v8` | `v7` | not submitted (local: 7 of 20, no gain over v6) | - |
-| `v6.1` | `v6` | not submitted (search bug fix) | - |
-| `v6.2` | `v6.1` | not submitted yet (search: right function 1st in 32 of 121 tasks, v6: 20) | - |
-
-## Files
-
-- `agent.yaml`: the agent. Which model, which tools.
-- `prompts/system.md`: the instructions the agent follows.
-- `configs/sampling.yaml`: how the model writes (temperature, thinking length).
-- `eval_config.yaml`: how much time and how many tool calls it gets per bug.
-- `sub_agents/`: optional helper agents.
-
-To submit a version, zip that branch's files (not the README) into `submission.zip`, with `agent.yaml` at the top level, and upload it on Kaggle.
+From here, each new version is one change on top of this one.
