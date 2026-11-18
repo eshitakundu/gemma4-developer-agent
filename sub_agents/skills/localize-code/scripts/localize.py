@@ -1,4 +1,5 @@
-# Source: github.com/bsw0610/gemma4-swe-harness-audit, skill/localize-code (Apache-2.0). Unmodified.
+# Source: github.com/bsw0610/gemma4-swe-harness-audit, skill/localize-code (Apache-2.0).
+# Changed: after the ranking, also prints the code of the top functions with long strings (docs) hidden.
 """Rank the functions/classes of a Python repository by relevance to an issue text (BM25 over AST spans).
 
 Pure standard library (Python >= 3.8). Read-only: never writes inside the repository.
@@ -10,7 +11,8 @@ Usage:
 Repository root: --root if it is a directory, else the first git checkout among /workspace (docker sandbox), $PWD and
 $PYTHONPATH (subprocess sandbox: the wrapper runs from a temporary directory, and "/workspace" is rewritten only in
 shell commands, not inside scripts), else the first of those that exists, else the current directory.
-Output (plain text, < 4,000 characters): top files, then top symbols as `path:line  qualified.name`.
+Output: top files, then top symbols as `path:line  qualified.name` (< 4,000 characters), then the code of the
+top 3 functions with doc strings hidden (< 6,000 characters; --code N, --code-chars N).
 """
 import ast
 import collections
@@ -98,6 +100,58 @@ def bm25(query_terms, docs, k1=1.2, b=0.75):
     return scores
 
 
+def code_view(root, rel, lineno, max_lines=70):
+    """Source of the def starting at `lineno`, multi-line strings hidden, each line prefixed with its real number."""
+    try:
+        with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as fh:
+            src = fh.read()
+        tree = ast.parse(src)
+    except (SyntaxError, ValueError, OSError):
+        return None
+    node = next((n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                 and n.lineno == lineno), None)
+    if node is None:
+        return None
+    lines = src.splitlines()
+    start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+    end = node.end_lineno
+    hidden = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.end_lineno - n.lineno >= 3:
+            a, b = n.lineno, n.end_lineno
+            hidden.update(range(a + 1, b))
+            if not lines[a - 1][:n.col_offset].strip():
+                hidden.add(a)
+            if lines[b - 1][n.end_col_offset:].strip() in ("", ",", ")", "),"):
+                hidden.add(b)
+    out, gap, shown = [], 0, 0
+    body = node.body[0].lineno if node.body else end
+    if body - node.lineno > 8:  # long signature (e.g. one Annotated[..., Doc(...)] per parameter): names only
+        a = node.args
+        names = [x.arg for x in a.posonlyargs + a.args]
+        names += ["*" + a.vararg.arg] if a.vararg else (["*"] if a.kwonlyargs else [])
+        names += [x.arg for x in a.kwonlyargs] + (["**" + a.kwarg.arg] if a.kwarg else [])
+        indent = lines[node.lineno - 1][:len(lines[node.lineno - 1]) - len(lines[node.lineno - 1].lstrip())]
+        for i in range(start, node.lineno):
+            out.append(f"{i:5d}: {lines[i - 1]}")
+        out.append(f"{node.lineno:5d}: {indent}def {node.name}({', '.join(names)}):"
+                   f"  # parameter names only; full signature is lines {node.lineno}-{body - 1}")
+        start = body
+    for i in range(start, end + 1):
+        if i in hidden:
+            gap += 1
+            continue
+        if gap:
+            out.append(f"      ... ({gap} doc lines hidden)")
+            gap = 0
+        if shown == max_lines:
+            out.append(f"      ... (function continues to line {end}; read_file for the rest)")
+            break
+        out.append(f"{i:5d}: {lines[i - 1]}")
+        shown += 1
+    return "\n".join(out)
+
+
 def find_root(given):
     if given and os.path.isdir(given):
         return given
@@ -110,6 +164,7 @@ def find_root(given):
 
 def main(argv):
     root, top, top_files, max_chars, args = None, 15, 5, 4000, []
+    code_n, code_chars = 3, 6000
     it = iter(argv)
     for a in it:
         if a == "--root":
@@ -120,6 +175,10 @@ def main(argv):
             top_files = int(next(it))
         elif a == "--max-chars":
             max_chars = int(next(it))
+        elif a == "--code":
+            code_n = int(next(it))
+        elif a == "--code-chars":
+            code_chars = int(next(it))
         elif a == "--query":
             args.append(next(it))
         elif a == "--":  # run_skill_script puts '--' before positional_args
@@ -154,6 +213,23 @@ def main(argv):
     out.append(f"Likely functions/classes (of {len(syms)}):")
     out += [f"  {syms[i][0]}:{syms[i][1]}  {syms[i][2]}" for i in sym_rank]
     print("\n".join(out)[:max_chars])
+    # Code of the top functions (classes are skipped: too long), so the fixer can start without reading.
+    blocks, budget = [], code_chars
+    for i in sym_rank:
+        if len(blocks) >= code_n:
+            break
+        rel, line, qual, _ = syms[i]
+        view = code_view(root, rel, line)
+        if not view:
+            continue
+        view = view[:min(2500, budget)]
+        blocks.append(f"--- {rel}  {qual} ---\n{view}")
+        budget -= len(view)
+        if budget < 300:
+            break
+    if blocks:
+        print("\n=== CODE of the top functions (doc text hidden, real line numbers) ===")
+        print("\n\n".join(blocks))
     return 0
 
 

@@ -1,29 +1,19 @@
-# v7
+# v8
 
-Tested locally. Not submitted: it did worse than v6.
+Being tested locally against v6.
 
 ## What changed
 
-Three changes to the fixer's instructions, plus one setting:
+Built on v6 (not v7). The search step now hands the fixer the code itself, not just a list of places to look.
 
-- **A code-only view.** A one-line `awk` command that hides the long `"""` doc blocks but keeps the real line numbers.
-- **Bigger reads.** 120 to 150 lines at a time, not 40-line pages.
-- **`timeout 30` on test scripts,** so a script that loops forever can't burn half the time.
-- **50 tool calls per bug instead of 40.** The 5-minute limit still caps every bug, so the full run can't go over 12 hours.
+- **The search script prints the top 3 functions,** with real line numbers. Doc text longer than 3 lines is hidden. A long signature (fastapi's run over 100 lines) is shortened to one line listing the parameter names.
+- **The locator copies only the short ranking.** The code reaches the fixer through the conversation, so the locator doesn't spend time copying it.
+- **The fixer reads that code first,** with no tool call, and opens files only for the lines it will edit.
+- **Kept from v7:** `timeout 30` in the example test commands. That was the one v7 change the agent actually used.
+- **Dropped from v7:** the reading advice the agent ignored. Calls are back to 40.
 
 ## Why
 
-fastapi was the weakest repo: v5 and v6 both missed 7 of its 11 practice bugs. Reading those runs showed:
+v7 showed that the agent ignores tips written as sentences. In fastapi, most of a read is documentation, and the agent ran out of calls while still scrolling. This change doesn't need the agent to follow any advice: the search step always runs, so the code is always there.
 
-- In 3 to 4 of the misses, the agent never edited anything. It ran out of calls while still reading.
-- fastapi files are mostly documentation. In one function the agent read, 31 of 42 lines were docs.
-- The agent read in 40-line pages: the median across 207 reads, though 150 are allowed.
-- One test script looped forever and used 155 of the 300 seconds.
-
-## What happened
-
-On the same 20 practice bugs, v7 solved 8. v6 solved 10.
-
-The agent never used the code-only view, not once in 20 bugs. It also kept reading in small pages, even smaller than before (30 lines). The only change it picked up was `timeout 30`, because that was written into the example commands.
-
-So a tip written as a sentence gets ignored. A fix has to sit right inside a command the agent copies, or in a script that always runs.
+For the router bug, the right function comes out first. 128 lines of signature and docs shrink to one line, and the actual checks and error messages show up right away.
