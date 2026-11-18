@@ -27,7 +27,8 @@ Each version is a branch with a short README on what changed and why.
 | `v7` | `v6` | not submitted (local: 8 of 20, no gain over v6) | - |
 | `v8` | `v7` | not submitted (local: 7 of 20, no gain over v6) | - |
 | `v6.1` | `v6` | not submitted (search bug fix) | - |
-| `v6.2` | `v6.1` | not submitted yet (search: right function 1st in 32 of 121 tasks, v6: 20) | - |
+| `v6.2` | `v6.1` | not submitted (dropped with the v6 line after its 0.08) | - |
+| `budgetfit` | `main` | #3, 19 Nov 2026 (public Budget-Fit config, unchanged) | pending |
 
 ## Files
 
