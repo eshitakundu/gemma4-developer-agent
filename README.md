@@ -26,6 +26,8 @@ Each version is a branch with a short README on what changed and why.
 | `v6` | `v5` | #2, 18 Nov 2026 (local: 10 of 20) | pending |
 | `v7` | `v6` | not submitted (local: 8 of 20, no gain over v6) | - |
 | `v8` | `v7` | not submitted (local: 7 of 20, no gain over v6) | - |
+| `v6.1` | `v6` | not submitted (search bug fix) | - |
+| `v6.2` | `v6.1` | not submitted yet (search: right function 1st in 32 of 121 tasks, v6: 20) | - |
 
 ## Files
 
