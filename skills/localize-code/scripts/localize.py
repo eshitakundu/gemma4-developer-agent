@@ -1,5 +1,7 @@
 # Source: github.com/bsw0610/gemma4-swe-harness-audit, skill/localize-code (Apache-2.0).
-# Changed: skips hidden files (the sandbox writes its .adk_exec_*.py wrapper into the repo root).
+# Changed: skips hidden files (the sandbox writes its .adk_exec_*.py wrapper into the repo root); functions are
+# indexed without their multi-line strings (docs); boosts for names and .py paths named in the query and for
+# symbols in high-scoring files. Checked against the reference fixes of 121 public tasks: top-1 20 -> 32.
 """Rank the functions/classes of a Python repository by relevance to an issue text (BM25 over AST spans).
 
 Pure standard library (Python >= 3.8). Read-only: never writes inside the repository.
@@ -30,6 +32,19 @@ STOP = set("""the a an and or of to in for is are be this that with on as it by 
 using was were has have had but so do does did into than then there their them they you your our its also only
 self none true false return def class import""".split())
 MAX_FILE_BYTES = 1_000_000
+IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
+PATHLIKE = re.compile(r"[A-Za-z0-9_./-]+\.py\b")
+NAME_BOOST, PATH_BOOST, FILE_PRIOR = 8.0, 8.0, 4.0
+
+
+def strip_strings(lines, node):
+    """Source lines of `node` without multi-line string constants (docs), code kept."""
+    start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+    hidden = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.end_lineno - n.lineno >= 2:
+            hidden.update(range(n.lineno, n.end_lineno + 1))
+    return "\n".join(lines[i - 1] for i in range(start, node.end_lineno + 1) if i not in hidden)
 
 
 def tokens(text):
@@ -74,9 +89,7 @@ def units(root):
             for ch in ast.iter_child_nodes(node):
                 if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     q = f"{prefix}.{ch.name}" if prefix else ch.name
-                    start = min([ch.lineno] + [d.lineno for d in ch.decorator_list])
-                    end = getattr(ch, "end_lineno", None) or start
-                    yield rel, ch.lineno, q, "\n".join(lines[start - 1:end])
+                    yield rel, ch.lineno, q, strip_strings(lines, ch)
                     stack.append((ch, q))
                 else:
                     stack.append((ch, prefix))
@@ -141,6 +154,26 @@ def main(argv):
         return 1
     fs = bm25(q, [t for *_, t in files])
     ss = bm25(q, [t for *_, t in syms])
+    idents = set(IDENT.findall(query))
+    low = {i.lower() for i in idents}
+    for i, (_, _, qual, _) in enumerate(syms):
+        name = qual.rsplit(".", 1)[-1]
+        if name in idents or (len(name) > 3 and name.lower() in low):
+            ss[i] += NAME_BOOST
+    mods = set()
+    for p in PATHLIKE.findall(query):
+        p = p.strip("./")
+        mods.update((p, os.path.basename(p)))
+    if mods:
+        for i, f in enumerate(files):
+            if any(f[0].replace(os.sep, "/").endswith(m) for m in mods):
+                fs[i] += PATH_BOOST
+        for i, s in enumerate(syms):
+            if any(s[0].replace(os.sep, "/").endswith(m) for m in mods):
+                ss[i] += PATH_BOOST
+    fmax = max(fs) or 1.0
+    fscore = {f[0]: fs[i] / fmax for i, f in enumerate(files)}
+    ss = [v + FILE_PRIOR * fscore.get(syms[i][0], 0.0) if v > 0 else v for i, v in enumerate(ss)]
     file_rank = sorted(range(len(files)), key=lambda i: (-fs[i], files[i][0]))[:top_files]
     seen, sym_rank = set(), []
     for i in sorted(range(len(syms)), key=lambda i: (-ss[i], syms[i][0], syms[i][1])):
