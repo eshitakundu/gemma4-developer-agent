@@ -1,4 +1,5 @@
-# Source: github.com/bsw0610/gemma4-swe-harness-audit, skill/localize-code (Apache-2.0). Unmodified.
+# Source: github.com/bsw0610/gemma4-swe-harness-audit, skill/localize-code (Apache-2.0).
+# Changed: skips hidden files (the sandbox writes its .adk_exec_*.py wrapper into the repo root).
 """Rank the functions/classes of a Python repository by relevance to an issue text (BM25 over AST spans).
 
 Pure standard library (Python >= 3.8). Read-only: never writes inside the repository.
@@ -46,7 +47,7 @@ def python_files(root):
     for d, dirs, files in os.walk(root):
         dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS and not x.startswith("."))
         for f in sorted(files):
-            if f.endswith(".py") and not TEST_FILE.match(f):
+            if f.endswith(".py") and not TEST_FILE.match(f) and not f.startswith("."):
                 p = os.path.join(d, f)
                 try:
                     if os.path.getsize(p) <= MAX_FILE_BYTES:
