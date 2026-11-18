@@ -1,4 +1,4 @@
-﻿# Gemma 4 Developer Agent
+# Gemma 4 Developer Agent
 
 My entry for the Gemma 4 Developer Agent competition on Kaggle (Google DeepMind).
 
