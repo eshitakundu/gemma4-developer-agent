@@ -1,4 +1,4 @@
-# Gemma 4 Developer Agent
+﻿# Gemma 4 Developer Agent
 
 My entry for the Gemma 4 Developer Agent competition on Kaggle (Google DeepMind).
 
@@ -23,7 +23,7 @@ Each version is a branch with a short README on what changed and why.
 | `v3` | `v2` | #1, 17 Nov 2026 | **0.15** |
 | `v4` | `v3` | not submitted (local test: no gain over v3) | - |
 | `v5` | `v4` | not submitted (local: 9 of 20 practice bugs) | - |
-| `v6` | `v5` | #2, 18 Nov 2026 (local: 10 of 20) | pending |
+| `v6` | `v5` | #2, 18 Nov 2026 (local: 10 of 20) | **0.08** |
 | `v7` | `v6` | not submitted (local: 8 of 20, no gain over v6) | - |
 | `v8` | `v7` | not submitted (local: 7 of 20, no gain over v6) | - |
 | `v6.1` | `v6` | not submitted (search bug fix) | - |
