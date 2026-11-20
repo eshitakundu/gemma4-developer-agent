@@ -1,19 +1,20 @@
-# budgetfit
+# v10
 
-Kaggle submission #3 (19 Nov). Score pending.
+Budget-Fit with one change: the agent reproduces the bug before fixing it.
 
-This is the public "Budget-Fit" config by verracodeguacas (Kaggle notebook "Gemma 4 Agent: Budget-Fit Single Agent", Apache 2.0), unchanged. The files were taken byte-for-byte from bundle A in Zbigniew Kirchner's notebook "Gemma 4 Agent: Run Your Agent Locally".
+## What changed
 
-## Why go back to it
+- New step before the edit: write a tiny script in /tmp that shows the reported behaviour, and run it in one command. At most 2 calls. If it breaks for an unrelated reason, skip it.
+- After the edit, rerun that same script and check the output now matches the issue. Then submit.
+- Nothing else changed. Same model, same settings, same 8 minutes and 28 calls.
 
-- v6 (two stages with a search skill) scored 0.08, half of v3's 0.15.
-- Every public notebook at 0.20 or above is a variant of Budget-Fit. Over 10 identical submissions it averaged 0.166 (0.13 to 0.18).
-- v3 to v6 had moved away from it: 5 minutes instead of 8, thinking 2048 instead of 4096, a 150 s command timeout instead of 240 s, and a rewritten prompt. In the v6 traces, 12 of 20 tasks ran into the 5 minute limit.
+## Why
 
-## Settings
+- Budget-Fit only checks the fix with existing tests. Those often don't cover the new behaviour, or are broken, so the agent submits without ever seeing its fix work.
+- Strong open-source coding agents (mini-swe-agent, Agentless) all reproduce first. Agentless measured 32% vs 25.7% with reproduction tests.
+- Nobody in this competition has posted a test of this. Setting tweaks on Budget-Fit (time, calls, temperature, thinking) all measured as no gain, so a change in how the agent works is the thing left to try.
 
-- One agent, Gemma 4 31B, temperature 0.2, top_p 0.95, thinking 4096, output 8192.
-- 8 minutes, 28 tool calls, 80 turns, 240 s per command.
-- Prompt: Kaggle's sample prompt plus a budget section (edit a source file by call 12, no new exploration after call 20).
+## Risks
 
-From here, each new version is one change on top of this one.
+- About half of generated repro scripts are wrong (Agentless). The prompt says to print, not assert, so a wrong script costs a call but doesn't block the fix.
+- Two extra calls come out of the 28. Editing by call 12 is kept.
