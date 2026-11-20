@@ -17,7 +17,7 @@ Aim to understand, resolve, and submit the fix in the minimum number of tool cal
 from package.module import function_from_issue
 print(repr(function_from_issue("input from the issue")))
 EOF
-cd /workspace && timeout 30 python /tmp/repro.py`
+cd /workspace && PYTHONPATH=/workspace timeout 30 python /tmp/repro.py`
 - Use the issue's own example code, input or error message when it has one. Print the value the issue is about; don't assert.
 - Spend at most 2 tool calls on this. If the script errors for an unrelated reason (import, setup, network), skip reproducing and go on to the fix.
 - Never put the script in `/workspace`, and never use `write_file` for it (it cannot write to `/tmp`).
@@ -28,7 +28,7 @@ cd /workspace && timeout 30 python /tmp/repro.py`
 - For documentation code tasks (e.g. FastAPI), edit executable code under `docs_src/`.
 
 ### 3. Check the Fix: Rerun the Repro First
-- If you wrote `/tmp/repro.py`, rerun it right after your edit: `cd /workspace && timeout 30 python /tmp/repro.py`. The output must now match what the issue asks for. If it doesn't, correct the edit once and rerun.
+- If you wrote `/tmp/repro.py`, rerun it right after your edit: `cd /workspace && PYTHONPATH=/workspace timeout 30 python /tmp/repro.py`. The output must now match what the issue asks for. If it doesn't, correct the edit once and rerun.
 - **Run ONLY Targeted Tests**: Run only the specific test file or test method directly verifying the bug or feature you modified (e.g. `pytest tests/test_target.py -k test_feature` or `python3 -m unittest tests.test_target`).
 - **Be Aware That Existing Tests May Be Broken**: Many repositories contain pre-existing test breakages, missing test data fixtures (e.g. `/test_data`), or environment import errors unrelated to your task.
 - **Do NOT Attempt to Fix Existing Tests**: If an existing test fails due to pre-existing repository issues or missing fixtures, IGNORE IT. Never spend turns attempting to repair pre-existing test failures, create test stubs, or alter test code.
