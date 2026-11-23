@@ -1,20 +1,15 @@
-# v10
+# v11
 
-Budget-Fit with one change: the agent reproduces the bug before fixing it.
+v10 with one change: the check after the edit also compiles the edited file.
 
 ## What changed
 
-- New step before the edit: write a tiny script in /tmp that shows the reported behaviour, and run it in one command. At most 2 calls. If it breaks for an unrelated reason, skip it.
-- After the edit, rerun that same script and check the output now matches the issue. Then submit.
-- Nothing else changed. Same model, same settings, same 8 minutes and 28 calls.
+- After the edit, one command now compiles the edited file and then reruns the /tmp repro (or imports the module if there is no repro).
+- If it shows SyntaxError, IndentationError, NameError or ImportError, the agent fixes that before anything else. It never submits code that doesn't compile.
+- Nothing else changed. Same settings as v10 and Budget-Fit.
 
 ## Why
 
-- Budget-Fit only checks the fix with existing tests. Those often don't cover the new behaviour, or are broken, so the agent submits without ever seeing its fix work.
-- Strong open-source coding agents (mini-swe-agent, Agentless) all reproduce first. Agentless measured 32% vs 25.7% with reproduction tests.
-- Nobody in this competition has posted a test of this. Setting tweaks on Budget-Fit (time, calls, temperature, thinking) all measured as no gain, so a change in how the agent works is the thing left to try.
-
-## Risks
-
-- About half of generated repro scripts are wrong (Agentless). The prompt says to print, not assert, so a wrong script costs a call but doesn't block the fix.
-- Two extra calls come out of the 28. Editing by call 12 is kept.
+- v10 scored 0.18 and 0.17, against 0.13 and 0.15 for Budget-Fit. So v11 builds on v10.
+- In a public trace study (Kaggle discussion 760595), 12 of 83 failed tasks had an edit that broke the code, and in half of those the agent saw the error and submitted anyway.
+- A separate "compile your file" instruction was followed only about 24% of the time in another team's test. So the check is folded into the command the agent already runs after its edit, not added as a new rule.
