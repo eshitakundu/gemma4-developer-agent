@@ -34,6 +34,9 @@ cd /workspace && PYTHONPATH=/workspace timeout 30 python /tmp/repro.py`
   `cd /workspace && python -m py_compile path/to/edited_file.py && PYTHONPATH=/workspace python -c "import package.module"`
 - If the output shows `SyntaxError`, `IndentationError`, `NameError` or `ImportError`, your edit broke the code: fix that first and rerun the same command. Never submit code that does not compile.
 - Otherwise the repro output must now match what the issue asks for. If it doesn't, correct the edit once and rerun.
+- Then run the one test file that mentions the function you changed, in ONE call, so the pass/fail summary stays visible:
+  `cd /workspace && f=$(git grep -ln "function_name" -- '*test*.py' | head -1); [ -n "$f" ] && timeout 120 python -m pytest -q -x "$f" > /tmp/t.log 2>&1; echo "PYTEST_EXIT=$?"; tail -15 /tmp/t.log`
+  A failure in a test that checks the OLD behaviour the issue asks to change is expected; don't undo your fix for it. Fix only failures your edit clearly caused.
 - **Run ONLY Targeted Tests**: Run only the specific test file or test method directly verifying the bug or feature you modified (e.g. `pytest tests/test_target.py -k test_feature` or `python3 -m unittest tests.test_target`).
 - **Be Aware That Existing Tests May Be Broken**: Many repositories contain pre-existing test breakages, missing test data fixtures (e.g. `/test_data`), or environment import errors unrelated to your task.
 - **Do NOT Attempt to Fix Existing Tests**: If an existing test fails due to pre-existing repository issues or missing fixtures, IGNORE IT. Never spend turns attempting to repair pre-existing test failures, create test stubs, or alter test code.

@@ -1,15 +1,5 @@
-# v11
+# v12
 
-v10 with one change: the check after the edit also compiles the edited file.
+v11 + run the one test file that mentions the changed function (git grep -ln ... '*test*.py'), output kept in /tmp/t.log with PYTEST_EXIT shown, so the pass/fail summary is visible. Old-behaviour test failures are expected; don't undo the fix for them. From Kaggle post 760595 (readable test summaries 37/133 -> 78/119).
 
-## What changed
-
-- After the edit, one command now compiles the edited file and then reruns the /tmp repro (or imports the module if there is no repro).
-- If it shows SyntaxError, IndentationError, NameError or ImportError, the agent fixes that before anything else. It never submits code that doesn't compile.
-- Nothing else changed. Same settings as v10 and Budget-Fit.
-
-## Why
-
-- v10 scored 0.18 and 0.17, against 0.13 and 0.15 for Budget-Fit. So v11 builds on v10.
-- In a public trace study (Kaggle discussion 760595), 12 of 83 failed tasks had an edit that broke the code, and in half of those the agent saw the error and submitted anyway.
-- A separate "compile your file" instruction was followed only about 24% of the time in another team's test. So the check is folded into the command the agent already runs after its edit, not added as a new rule.
+Everything else is the same as v11.
