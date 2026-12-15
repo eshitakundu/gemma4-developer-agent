@@ -1,6 +1,6 @@
 # v6.1
 
-v6 with one bug fixed in the search step. Not submitted yet.
+v6 with one bug fixed in the search step. Not submitted: v6 scored 0.08, so I dropped this line.
 
 ## What changed
 
