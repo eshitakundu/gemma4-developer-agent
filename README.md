@@ -18,3 +18,15 @@ Budget-Fit with one change: the agent reproduces the bug before fixing it.
 
 - About half of generated repro scripts are wrong (Agentless). The prompt says to print, not assert, so a wrong script costs a call but doesn't block the fix.
 - Two extra calls come out of the 28. Editing by call 12 is kept.
+
+## Result
+
+Submitted four times unchanged. Kaggle used runs 1 and 2 for my final rank.
+
+| Run | Public | Private |
+|---|---|---|
+| 1 | 0.18 | 0.17 |
+| 2 | 0.17 | 0.17 |
+| 3 | 0.15 | 0.13 |
+| 4 (after the deadline) | 0.15 | 0.15 |
+| Average | 0.16 | 0.16 |
