@@ -1,6 +1,6 @@
 # v6.2
 
-v6.1 with a better search ranking. Not submitted yet.
+v6.1 with a better search ranking. Not submitted: v6 scored 0.08, so I dropped this line.
 
 ## What changed
 
