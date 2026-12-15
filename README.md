@@ -1,6 +1,6 @@
 # budgetfit
 
-Kaggle submission #3 (19 Nov). Score pending.
+Kaggle submissions #3 and #4, two identical runs. They scored 0.13 and 0.15, public and private.
 
 This is the public "Budget-Fit" config by verracodeguacas (Kaggle notebook "Gemma 4 Agent: Budget-Fit Single Agent", Apache 2.0), unchanged. The files were taken byte-for-byte from bundle A in Zbigniew Kirchner's notebook "Gemma 4 Agent: Run Your Agent Locally".
 
