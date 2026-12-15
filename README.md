@@ -1,6 +1,6 @@
 # v6
 
-Submission #2 on Kaggle (18 Nov). Score pending.
+Submission #2 on Kaggle (18 Nov). It scored 0.08 public and 0.12 private, below v3 (0.15 on both), so I dropped this approach.
 
 ## What changed
 
