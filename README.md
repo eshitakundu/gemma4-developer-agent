@@ -1,6 +1,6 @@
 # Gemma 4 Developer Agent
 
-My entry for [Google DeepMind's Gemma 4 Developer Agent competition](https://www.kaggle.com/competitions/gemma-4-developer-agent) on Kaggle. **Ranked 972nd of 7,142 entries (top 14%)** with a private score of 0.17.
+My entry for [Google DeepMind's Gemma 4 Developer Agent competition](https://www.kaggle.com/competitions/gemma-4-developer-agent) on Kaggle. **Ranked 971st of 7,139 entries (top 14%)** with a private score of 0.17.
 
 It is a coding agent that fixes real bugs in Python projects. It runs offline on Gemma 4 31B. The agent itself is a few config and text files: which model and tools to use, how long it can work, and how to approach a bug.
 
